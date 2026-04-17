@@ -1,0 +1,85 @@
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+            algorithm: auto
+            cost: 12
+        App\Entity\CompteUtilisateur:
+            algorithm: auto
+            cost: 12
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\CompteUtilisateur
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        # Firewall principal pour l'API
+        main:
+            pattern: ^/api/
+            stateless: true
+            provider: app_user_provider
+            lazy: true
+            jwt: ~
+
+            # Permettre les requêtes OPTIONS sans authentification
+            access_denied_handler: App\Security\AccessDeniedHandler
+            entry_point: jwt
+
+    access_control:
+        # ========== ROUTES PUBLIQUES (sans authentification) ==========
+        
+        # Authentification admin
+        - { path: ^/api/admin/login, roles: PUBLIC_ACCESS, methods: [POST, OPTIONS] }
+        - { path: ^/api/admin/register, roles: PUBLIC_ACCESS, methods: [POST, OPTIONS] }
+        - { path: ^/api/admin/forgot-password, roles: PUBLIC_ACCESS, methods: [POST, OPTIONS] }
+        - { path: ^/api/admin/reset-password, roles: PUBLIC_ACCESS, methods: [POST, OPTIONS] }
+        
+        # Authentification client
+        - { path: ^/api/client/login, roles: PUBLIC_ACCESS, methods: [POST, OPTIONS] }
+        - { path: ^/api/client/register, roles: PUBLIC_ACCESS, methods: [POST, OPTIONS] }
+        
+        # Routes publiques pour les hôtels et avis (NOUVEAU ✨)
+        - { path: ^/api/public/hotels, roles: PUBLIC_ACCESS, methods: [GET, OPTIONS] }
+        - { path: ^/api/public/hotels/\d+/avis, roles: PUBLIC_ACCESS, methods: [GET, POST, OPTIONS] }
+        - { path: ^/api/public/chambres, roles: PUBLIC_ACCESS, methods: [GET, OPTIONS] }
+        
+        # Nouvelles routes publiques pour disponibilité et réservations
+        - { path: ^/api/public/disponibilite, roles: PUBLIC_ACCESS, methods: [GET, OPTIONS] }
+        - { path: ^/api/public/reservations, roles: PUBLIC_ACCESS, methods: [POST, OPTIONS] }
+        
+        # Fichiers uploadés (public)
+        - { path: ^/uploads, roles: PUBLIC_ACCESS }
+
+        # ========== ROUTES ADMIN PROTÉGÉES ==========
+        - { path: ^/api/admin/hotels, roles: ROLE_ADMIN }
+        - { path: ^/api/admin/clients, roles: ROLE_ADMIN }
+        - { path: ^/api/admin/reservations, roles: ROLE_ADMIN }
+        - { path: ^/api/admin/chambres, roles: ROLE_ADMIN }
+        - { path: ^/api/admin/employes, roles: ROLE_ADMIN }
+        - { path: ^/api/admin/profile, roles: ROLE_ADMIN }
+        - { path: ^/api/admin/logout, roles: ROLE_ADMIN }
+        - { path: ^/api/admin/dashboard, roles: ROLE_ADMIN }
+
+        # ========== ROUTES CLIENT PROTÉGÉES ==========
+        - { path: ^/api/client/profile, roles: ROLE_CLIENT }
+        - { path: ^/api/client/logout, roles: ROLE_CLIENT }
+        - { path: ^/api/client/reservations, roles: ROLE_CLIENT }
+
+    role_hierarchy:
+        ROLE_ADMIN: [ROLE_EMPLOYE, ROLE_CLIENT, ROLE_USER]
+        ROLE_EMPLOYE: [ROLE_CLIENT, ROLE_USER]
+        ROLE_CLIENT: [ROLE_USER]
+
+when@test:
+    security:
+        password_hashers:
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

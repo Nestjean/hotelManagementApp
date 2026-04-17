@@ -1,0 +1,46 @@
+
+
+# Ajoutez les routes spécifiques AVANT les routes génériques
+public_email:
+    resource: ../src/Controller/Public/ReservationEmailController.php
+    type: attribute
+
+# Routes publiques pour les réservations
+public_reservation:
+    resource: ../src/Controller/Public/PublicReservationController.php
+    type: attribute
+
+# Routes publiques pour les avis
+public_avis:
+    resource: ../src/Controller/Public/PublicAvisController.php
+    type: attribute
+
+# Routes publiques pour les paiements
+public_paiement:
+    resource: ../src/Controller/Public/PublicPaiementController.php
+    type: attribute
+
+# Route pour servir les fichiers uploadés
+serve_uploaded_files:
+    resource: ../src/Controller/Public/FileController.php
+    type: attribute
+
+
+# config/routes.yaml
+
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute  
+
+    # backend/config/routes.yaml
+api_public_reservations_cancel_new:
+    path: /api/public/reservations/{id}/cancel-new
+    controller: App\Controller\ReservationCancelController::cancelNewReservation
+    methods: DELETE
+
+api_public_reservations_quick_check:
+    path: /api/public/reservations/{id}/quick-check
+    controller: App\Controller\ReservationCancelController::quickCheckReservation
+    methods: GET

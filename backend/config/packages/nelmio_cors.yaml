@@ -1,0 +1,10 @@
+# config/packages/nelmio_cors.yaml
+nelmio_cors:
+    defaults:
+        origin_regex: true
+        allow_origin: ['http://localhost:3000', 'http://127.0.0.1:3000']
+        allow_methods: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']
+        allow_headers: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept']
+        expose_headers: ['Authorization', 'Link']
+        max_age: 3600
+        allow_credentials: true  # CHANGEMENT CRITIQUE: true au lieu de false
